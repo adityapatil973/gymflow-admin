@@ -5,8 +5,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Plus, Pencil, Trash2, Dumbbell, Loader2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -25,83 +41,148 @@ export default function PlansPage() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ name: "", price: 0, duration_days: 30, description: "" });
+
+  // 🔥 IMPORTANT: price as string
+  const [form, setForm] = useState({
+    name: "",
+    price: "",
+    duration_days: 30,
+    description: "",
+  });
+
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function load() {
     setLoading(true);
-    const { data, error } = await supabase.from("plans").select("*").order("price");
+    const { data, error } = await supabase
+      .from("plans")
+      .select("*")
+      .order("price");
+
     if (error) toast.error(error.message);
     setRows(data ?? []);
     setLoading(false);
   }
 
-  function openNew() { setEditing(null); setForm({ name: "", price: 0, duration_days: 30, description: "" }); setOpen(true); }
-  function openEdit(p: any) { setEditing(p); setForm({ name: p.name, price: Number(p.price), duration_days: p.duration_days, description: p.description ?? "" }); setOpen(true); }
+  function openNew() {
+    setEditing(null);
+    setForm({
+      name: "",
+      price: "",
+      duration_days: 30,
+      description: "",
+    });
+    setOpen(true);
+  }
+
+  function openEdit(p: any) {
+    setEditing(p);
+    setForm({
+      name: p.name,
+      price: String(p.price), // 🔥 convert to string
+      duration_days: p.duration_days,
+      description: p.description ?? "",
+    });
+    setOpen(true);
+  }
 
   async function save() {
-    const parsed = schema.safeParse(form);
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    const finalData = {
+      ...form,
+      price: Number(form.price), // 🔥 convert here only
+      duration_days: Number(form.duration_days),
+    };
+
+    const parsed = schema.safeParse(finalData);
+    if (!parsed.success)
+      return toast.error(parsed.error.issues[0].message);
+
     setSaving(true);
+
     const res = editing
-      ? await supabase.from("plans").update(form).eq("id", editing.id)
-      : await supabase.from("plans").insert(form);
+      ? await supabase.from("plans").update(finalData).eq("id", editing.id)
+      : await supabase.from("plans").insert(finalData);
+
     setSaving(false);
+
     if (res.error) return toast.error(res.error.message);
-    toast.success("Saved");
+
+    toast.success("Saved successfully 🚀");
     setOpen(false);
     void load();
   }
 
   async function remove(id: string) {
-    const { error } = await supabase.from("plans").delete().eq("id", id);
+    const { error } = await supabase
+      .from("plans")
+      .delete()
+      .eq("id", id);
+
     if (error) return toast.error(error.message);
-    toast.success("Deleted"); void load();
+
+    toast.success("Deleted");
+    void load();
   }
 
   return (
     <div className="max-w-7xl mx-auto">
-      <PageHeader title="Plans" description="Build your membership offerings"
-        action={<Button variant="hero" onClick={openNew}><Plus className="h-4 w-4" /> Add plan</Button>} />
+      <PageHeader
+        title="Plans"
+        description="Build your membership offerings"
+        action={
+          <Button variant="hero" onClick={openNew}>
+            <Plus className="h-4 w-4" /> Add plan
+          </Button>
+        }
+      />
 
-      {loading && <div className="text-center py-10"><Loader2 className="h-5 w-5 animate-spin inline" /></div>}
-      {!loading && rows.length === 0 && <Card className="p-10 text-center text-muted-foreground bg-gradient-card border-border/50">No plans yet. Create one to get started.</Card>}
+      {loading && (
+        <div className="text-center py-10">
+          <Loader2 className="h-5 w-5 animate-spin inline" />
+        </div>
+      )}
+
+      {!loading && rows.length === 0 && (
+        <Card className="p-10 text-center text-muted-foreground">
+          No plans yet. Create one.
+        </Card>
+      )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {rows.map((p) => (
-          <Card key={p.id} className="bg-gradient-card border-border/50 hover:border-primary/40 transition-colors overflow-hidden relative group">
+          <Card key={p.id}>
             <CardContent className="p-6">
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-lg bg-primary/15 text-primary flex items-center justify-center"><Dumbbell className="h-5 w-5" /></div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-display font-bold text-lg truncate">{p.name}</h3>
-                  <p className="text-xs text-muted-foreground">{p.duration_days} days</p>
+                <Dumbbell className="h-5 w-5" />
+                <div>
+                  <h3 className="font-bold">{p.name}</h3>
+                  <p className="text-sm">{p.duration_days} days</p>
                 </div>
               </div>
-              <div className="flex items-baseline gap-1 mb-3">
-                <span className="font-display font-bold text-3xl text-gradient">{formatCurrency(Number(p.price))}</span>
-                <span className="text-xs text-muted-foreground">/ cycle</span>
+
+              <div className="text-2xl font-bold mb-3">
+                {formatCurrency(Number(p.price))}
               </div>
-              {p.description && <p className="text-sm text-muted-foreground line-clamp-3 mb-4">{p.description}</p>}
+
+              {p.description && (
+                <p className="text-sm mb-4">{p.description}</p>
+              )}
+
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" className="flex-1" onClick={() => openEdit(p)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="sm"><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete {p.name}?</AlertDialogTitle>
-                      <AlertDialogDescription>Members on this plan will be unassigned.</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => remove(p.id)}>Delete</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <Button onClick={() => openEdit(p)}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+
+                <Button
+                  variant="destructive"
+                  onClick={() => remove(p.id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -110,18 +191,74 @@ export default function PlansPage() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle className="font-display">{editing ? "Edit plan" : "New plan"}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>
+              {editing ? "Edit plan" : "New plan"}
+            </DialogTitle>
+          </DialogHeader>
+
           <div className="grid gap-4">
-            <div className="grid gap-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Monthly Pro" /></div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-2"><Label>Price</Label><Input type="number" min={0} step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} /></div>
-              <div className="grid gap-2"><Label>Duration (days)</Label><Input type="number" min={1} value={form.duration_days} onChange={(e) => setForm({ ...form, duration_days: Number(e.target.value) })} /></div>
+            <div>
+              <Label>Name</Label>
+              <Input
+                value={form.name}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value })
+                }
+              />
             </div>
-            <div className="grid gap-2"><Label>Description</Label><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Unlimited classes, sauna access…" /></div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {/* 🔥 FIXED PRICE */}
+              <div>
+                <Label>Price</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={form.price}
+                  onChange={(e) =>
+                    setForm({ ...form, price: e.target.value })
+                  }
+                />
+              </div>
+
+              <div>
+                <Label>Duration</Label>
+                <Input
+                  type="number"
+                  value={form.duration_days}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      duration_days: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                value={form.description}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    description: e.target.value,
+                  })
+                }
+              />
+            </div>
           </div>
+
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button variant="hero" onClick={save} disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />} Save</Button>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+
+            <Button onClick={save} disabled={saving}>
+              {saving && <Loader2 className="animate-spin" />}
+              Save
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
