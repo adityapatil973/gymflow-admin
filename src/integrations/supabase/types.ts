@@ -103,6 +103,38 @@ export type Database = {
           },
         ]
       }
+      notification_acks: {
+        Row: {
+          acknowledged_at: string
+          acknowledged_by: string
+          expiry_date: string
+          id: string
+          member_id: string
+        }
+        Insert: {
+          acknowledged_at?: string
+          acknowledged_by: string
+          expiry_date: string
+          id?: string
+          member_id: string
+        }
+        Update: {
+          acknowledged_at?: string
+          acknowledged_by?: string
+          expiry_date?: string
+          id?: string
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_acks_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -174,18 +206,21 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          email: string | null
           full_name: string | null
           id: string
           updated_at: string
         }
         Insert: {
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
           updated_at?: string
