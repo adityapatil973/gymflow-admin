@@ -16,7 +16,15 @@ export default function Dashboard() {
   const [planDist, setPlanDist] = useState<{ name: string; count: number }[]>([]);
   const [expiring, setExpiring] = useState<any[]>([]);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    const channel = supabase
+      .channel("dashboard-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "members" }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, () => void load())
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, []);
 
   async function load() {
     const [{ count: total }, { count: active }, paymentsRes, membersRes, plansRes] = await Promise.all([
