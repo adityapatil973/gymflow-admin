@@ -51,7 +51,8 @@ export function downloadReceipt(d: ReceiptData) {
   doc.text("Total Paid", 40, y);
   doc.setTextColor(132, 150, 22);
   doc.setFontSize(20);
-  doc.text(formatCurrency(d.amount), w - 40, y, { align: "right" });
+  const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(d.amount);
+  doc.text(`Rs. ${inr}`, w - 40, y, { align: "right" });
 
   // Footer
   doc.setTextColor(140, 140, 140);
