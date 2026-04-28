@@ -3,21 +3,25 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Dumbbell, CreditCard, UserCog, CalendarCheck, Dumbbell as Logo } from "lucide-react";
+import { LayoutDashboard, Users, Dumbbell, CreditCard, UserCog, CalendarCheck, Bell, ShieldCheck, Dumbbell as Logo } from "lucide-react";
+import { useRole } from "@/hooks/useRole";
 
-const items = [
+const baseItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, end: true },
   { title: "Members", url: "/members", icon: Users },
   { title: "Plans", url: "/plans", icon: Dumbbell },
   { title: "Trainers", url: "/trainers", icon: UserCog },
   { title: "Payments", url: "/payments", icon: CreditCard },
   { title: "Attendance", url: "/attendance", icon: CalendarCheck },
+  { title: "Notifications", url: "/notifications", icon: Bell },
 ];
 
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
+  const { isAdmin } = useRole();
+  const items = isAdmin ? [...baseItems, { title: "Roles", url: "/roles", icon: ShieldCheck }] : baseItems;
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
