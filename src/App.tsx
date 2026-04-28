@@ -13,6 +13,8 @@ import Plans from "./pages/Plans";
 import Trainers from "./pages/Trainers";
 import Payments from "./pages/Payments";
 import Attendance from "./pages/Attendance";
+import Notifications from "./pages/Notifications";
+import Roles from "./pages/Roles";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +35,8 @@ const App = () => (
               <Route path="/trainers" element={<Trainers />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/attendance" element={<Attendance />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/roles" element={<Roles />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

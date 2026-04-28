@@ -7,7 +7,7 @@ export function formatDate(d?: string | null) {
 
 export function formatCurrency(n: number | null | undefined) {
   const v = Number(n ?? 0);
-  return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(v);
 }
 
 export function daysUntil(dateStr?: string | null): number | null {

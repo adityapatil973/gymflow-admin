@@ -16,7 +16,15 @@ export default function Dashboard() {
   const [planDist, setPlanDist] = useState<{ name: string; count: number }[]>([]);
   const [expiring, setExpiring] = useState<any[]>([]);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    const channel = supabase
+      .channel("dashboard-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "members" }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, () => void load())
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, []);
 
   async function load() {
     const [{ count: total }, { count: active }, paymentsRes, membersRes, plansRes] = await Promise.all([
@@ -80,7 +88,11 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <PageHeader title="Dashboard" description="Pulse of your gym at a glance" />
+      <PageHeader title="Dashboard" description="Pulse of your gym at a glance" action={
+        <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground px-3 py-1.5 rounded-full bg-card border border-border/50">
+          <span className="h-2 w-2 rounded-full bg-primary animate-pulse-glow" /> Live
+        </span>
+      } />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard label="Total members" value={stats.total} icon={Users} tone="primary" />
